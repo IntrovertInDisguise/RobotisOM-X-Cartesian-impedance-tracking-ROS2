@@ -1,0 +1,14 @@
+# ROS 2 Build Artifacts (Do NOT upload these)
+build/
+install/
+log/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# VS Code settings (optional, but usually good to ignore local settings)
+.vscode/
+
+# System temp files
+.DS_Store

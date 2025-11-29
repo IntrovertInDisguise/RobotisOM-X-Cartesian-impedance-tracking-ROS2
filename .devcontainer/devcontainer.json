@@ -1,0 +1,25 @@
+{
+    "name": "ROS 2 Humble (Custom)",
+    "build": {
+        "dockerfile": "Dockerfile"
+    },
+    "remoteUser": "root",
+    "runArgs": [
+        "--net=host",
+        "--privileged"
+    ],
+    "containerEnv": {
+        "DISPLAY": "host.docker.internal:0.0",
+        "LIBGL_ALWAYS_INDIRECT": "0"
+    },
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "ms-iot.vscode-ros",
+                "ms-python.python",
+                "ms-vscode.cpptools"
+            ]
+        }
+    },
+    "postCreateCommand": "echo 'source /workspaces/ros2_ws/install/setup.bash' >> ~/.bashrc"
+}
