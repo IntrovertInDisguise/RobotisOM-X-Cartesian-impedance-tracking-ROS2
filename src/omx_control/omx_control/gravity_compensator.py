@@ -13,39 +13,34 @@ class GravityCompensator(Node):
     def __init__(self):
         super().__init__('gravity_compensator')
 
-        # --- 1. LOAD MODEL (With Hot-Fix) ---
-        xacro_path = '/workspaces/ros2_ws/install/open_manipulator_x_description/share/open_manipulator_x_description/urdf/open_manipulator_x.urdf.xacro'
+        # --- 1. LOAD MODEL (Direct URDF) ---
+        # POINT THIS TO YOUR .urdf FILE
+        urdf_path = '/workspaces/ros2_ws/install/open_manipulator_x_description/share/open_manipulator_x_description/urdf/open_manipulator_x.urdf'
         
         try:
-            # Run Xacro command
-            cmd = ['xacro', xacro_path]
-            xml_string = subprocess.check_output(cmd).decode('utf-8')
+            # DIRECT READ: We just read the text file directly.
+            with open(urdf_path, 'r') as file:
+                xml_string = file.read()
             
             # --- HOT FIX: Ensure Robot Name Exists ---
-            # If the XML starts with <robot> without a name, we inject one.
+            # (Keep this safety check even for URDFs, just in case)
             if '<robot>' in xml_string or '<robot >' in xml_string:
                 self.get_logger().warn("XML missing robot name! Injecting default name...")
                 xml_string = xml_string.replace('<robot>', '<robot name="open_manipulator_x">')
                 xml_string = xml_string.replace('<robot >', '<robot name="open_manipulator_x">')
-            
-            # --- DEBUG: Print first line to verify ---
-            first_tag_index = xml_string.find('<robot')
-            if first_tag_index != -1:
-                end_tag_index = xml_string.find('>', first_tag_index)
-                self.get_logger().info(f"XML Root Tag: {xml_string[first_tag_index:end_tag_index+1]}")
 
-            # Parse the fixed string
+            # Parse the string
             self.setup_kdl_manual(xml_string)
             self.get_logger().info("Gravity Model Loaded Successfully!")
             
-        except subprocess.CalledProcessError as e:
-            self.get_logger().error(f"Xacro command failed: {e}")
+        except FileNotFoundError:
+            self.get_logger().error(f"URDF file not found at: {urdf_path}")
             return
         except Exception as e:
             self.get_logger().error(f"Model Load Failed: {e}")
             return
 
-        # --- 2. SETUP COMMUNICATION ---
+        # --- 2. SETUP COMMUNICATION (Same as before) ---
         self.joint_names = ['joint1', 'joint2', 'joint3', 'joint4']
         self.current_joints = None
         self.num_joints = 4
@@ -53,6 +48,49 @@ class GravityCompensator(Node):
         self.create_subscription(JointState, '/joint_states', self.joint_state_callback, 10)
         self.torque_pub = self.create_publisher(Float64MultiArray, '/gravity_compensation_torques', 10)
         self.create_timer(0.01, self.control_loop)
+    # def __init__(self):
+    #     super().__init__('gravity_compensator')
+
+    #     # --- 1. LOAD MODEL (With Hot-Fix) ---
+    #     xacro_path = '/workspaces/ros2_ws/install/open_manipulator_x_description/share/open_manipulator_x_description/urdf/open_manipulator_x.urdf.xacro'
+        
+    #     try:
+    #         # Run Xacro command
+    #         cmd = ['xacro', xacro_path]
+    #         xml_string = subprocess.check_output(cmd).decode('utf-8')
+            
+    #         # --- HOT FIX: Ensure Robot Name Exists ---
+    #         # If the XML starts with <robot> without a name, we inject one.
+    #         if '<robot>' in xml_string or '<robot >' in xml_string:
+    #             self.get_logger().warn("XML missing robot name! Injecting default name...")
+    #             xml_string = xml_string.replace('<robot>', '<robot name="open_manipulator_x">')
+    #             xml_string = xml_string.replace('<robot >', '<robot name="open_manipulator_x">')
+            
+    #         # --- DEBUG: Print first line to verify ---
+    #         first_tag_index = xml_string.find('<robot')
+    #         if first_tag_index != -1:
+    #             end_tag_index = xml_string.find('>', first_tag_index)
+    #             self.get_logger().info(f"XML Root Tag: {xml_string[first_tag_index:end_tag_index+1]}")
+
+    #         # Parse the fixed string
+    #         self.setup_kdl_manual(xml_string)
+    #         self.get_logger().info("Gravity Model Loaded Successfully!")
+            
+    #     except subprocess.CalledProcessError as e:
+    #         self.get_logger().error(f"Xacro command failed: {e}")
+    #         return
+    #     except Exception as e:
+    #         self.get_logger().error(f"Model Load Failed: {e}")
+    #         return
+
+    #     # --- 2. SETUP COMMUNICATION ---
+    #     self.joint_names = ['joint1', 'joint2', 'joint3', 'joint4']
+    #     self.current_joints = None
+    #     self.num_joints = 4
+
+    #     self.create_subscription(JointState, '/joint_states', self.joint_state_callback, 10)
+    #     self.torque_pub = self.create_publisher(Float64MultiArray, '/gravity_compensation_torques', 10)
+    #     self.create_timer(0.01, self.control_loop)
 
     def setup_kdl_manual(self, urdf_string):
         """Manually build the KDL Chain using urdf_parser_py"""
