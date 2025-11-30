@@ -5,7 +5,7 @@ A ROS 2 Humble workspace for the OpenManipulator-X robot arm, featuring custom I
 ## 🚀 Features
 
 * **Dockerized Environment:** Zero-setup development environment using VS Code Dev Containers. Works on Windows (WSL 2), Linux, and Mac.
-* **Custom Impedance Tracker:** * Implements Cartesian path tracking (Circular trajectory).
+* **Custom Impedance Tracker:** * Implements Cartesian path tracking (Straight Line trajectory).
     * Solves Inverse Kinematics (IK) locally using `PyKDL` (Levenberg-Marquardt solver).
     * Bypasses external MoveIt services for real-time control.
 * **Gravity Compensation:**

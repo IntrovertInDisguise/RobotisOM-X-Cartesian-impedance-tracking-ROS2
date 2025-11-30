@@ -5,6 +5,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 
 # 1. Install System Dependencies
 # We add python3-pip and the URDF/Xacro tools we needed
+# ... inside your Dockerfile ...
 RUN apt-get update && apt-get install -y \
     python3-pip \
     ros-humble-xacro \
@@ -12,6 +13,7 @@ RUN apt-get update && apt-get install -y \
     ros-humble-ros2-control \
     ros-humble-ros2-controllers \
     ros-humble-gazebo-ros2-control \
+    ros-humble-moveit \
     && rm -rf /var/lib/apt/lists/*
 
 # 2. Install Python Dependencies
