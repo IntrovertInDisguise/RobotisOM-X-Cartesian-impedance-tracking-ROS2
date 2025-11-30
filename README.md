@@ -23,7 +23,7 @@ A ROS 2 Humble workspace for the OpenManipulator-X robot arm, featuring custom I
 
 1.  Clone this repository:
     ```bash
-    git clone [https://github.com/YOUR_USERNAME/open_manipulator_control.git](https://github.com/YOUR_USERNAME/open_manipulator_control.git)
+    git clone [https://github.com/IntrovertInDisguise/RobotisOM-X-Cartesian-impedance-tracking-ROS2.git](https://github.com/IntrovertInDisguise/RobotisOM-X-Cartesian-impedance-tracking-ROS2.git)
     ```
 2.  Open the folder in **VS Code**.
 3.  When prompted, click **"Reopen in Container"**.
